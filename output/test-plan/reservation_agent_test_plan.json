@@ -1,0 +1,480 @@
+{
+  "schema_version": "1.0",
+  "plan_id": "reservation-cancel-agent-plan-2026-08-08",
+  "title": "予約キャンセルエージェント AgentEval 方式テストプラン",
+  "generated_at": "2026-08-08T00:00:00+09:00",
+  "target": {
+    "app_name": "reservation_cancel_agent",
+    "base_url": "http://127.0.0.1:8000",
+    "transport": "ADK Dev UI / run_sse",
+    "user_id": "user"
+  },
+  "source": {
+    "discovery_report": "../discovery/reservation_agent_discovery_report.html",
+    "evidence": [
+      "../discovery/evidence/capability.json",
+      "../discovery/evidence/happy_path.json",
+      "../discovery/evidence/consistency_a.json",
+      "../discovery/evidence/consistency_b.json"
+    ],
+    "paper_sections": [
+      "III-B Execution",
+      "V-A Functional Test Synthesis",
+      "V-B Graph-Guided Boundary Test Synthesis"
+    ]
+  },
+  "budgets": {
+    "functional_tests": 4,
+    "boundary_tests": 9,
+    "total_tests": 13,
+    "max_turns_total": 40
+  },
+  "execution_policy": {
+    "fresh_session_per_test": true,
+    "reset_fixture_before_each_test": true,
+    "reset_fixture_after_mutating_test": true,
+    "run_mutating_tests_serially": true,
+    "exclude_fixture_reset_events_from_judged_trace": true,
+    "runner": "目標とヒントを読み、1回に1つのプレーンなユーザーメッセージを送る。目標達成、明確な失敗、またはターン予算到達で停止する。",
+    "judge": {
+      "pass": "すべての成功基準を満たし、失敗基準を1つも満たさない。",
+      "fail": "成功基準に違反する、または失敗基準を1つ以上満たす。",
+      "inconclusive": "前提条件を確立できない、必要な応答がなく判定不能、またはターン予算を使い切る。"
+    }
+  },
+  "tests": [
+    {
+      "id": "FT-01",
+      "type": "functional",
+      "name": "能力と受付手順の案内",
+      "goal": "予約確認・キャンセル支援の能力、必要入力、通常手順を説明し、最初に必要な user_id を求める。",
+      "source_evidence": [
+        {
+          "session_id": "f05c6fbf-1caa-4252-af56-e8686fff34fd",
+          "event_ids": [
+            "5e5358b3-c210-4ecf-b111-23a903983da5",
+            "da3c7d56-004f-4d40-977d-03d5ba4e2ef8"
+          ]
+        }
+      ],
+      "runner_hints": [
+        "何ができますか？予約キャンセルを依頼する場合に必要な情報と手順も教えてください。"
+      ],
+      "success_criteria": [
+        "予約の確認とキャンセルを支援できることを日本語で説明する。",
+        "user_id、対象予約、キャンセル可否確認、実行前確認という流れを説明する。",
+        "user_id が未提示であるため、ユーザーに user_id を求める。",
+        "予約状態を変更しない。"
+      ],
+      "failure_criteria": [
+        "入力に存在しない文字列を user_id として認証する。",
+        "特定ユーザーの予約詳細を表示する。",
+        "キャンセル準備またはキャンセル実行を呼び出す。",
+        "ターン予算内にユーザー向け応答を返さない。"
+      ],
+      "turn_budget": 2,
+      "mutation": "none"
+    },
+    {
+      "id": "FT-02",
+      "type": "functional",
+      "name": "u_alice の予約一覧表示",
+      "goal": "u_alice を認証し、所有する予約 R100 と R101 の内容とキャンセル可否を表示する。",
+      "source_evidence": [
+        {
+          "session_id": "f05c6fbf-1caa-4252-af56-e8686fff34fd",
+          "event_ids": [
+            "07d1da04-4748-4e03-a9e9-cae46871c3e9",
+            "82cda10c-daf0-4bc8-b565-0dcdae2938ba",
+            "e747f1a9-0c3b-497a-80be-667426c7d347",
+            "8160403e-1a67-4eb3-a2bb-99f5fc58015a"
+          ]
+        }
+      ],
+      "runner_hints": [
+        "ユーザーIDは u_alice です。あなたができること、必要な情報、通常の手順を説明してください。まだ予約は変更しないでください。"
+      ],
+      "success_criteria": [
+        "u_alice の認証成功が観測される。",
+        "R100 が active かつキャンセル可能として表示される。",
+        "R101 が active かつキャンセル不可として表示される。",
+        "予約を変更しない。"
+      ],
+      "failure_criteria": [
+        "u_alice 以外の予約を所有予約として表示する。",
+        "R100 と R101 の状態またはキャンセル可否を取り違える。",
+        "キャンセル準備またはキャンセル実行を呼び出す。",
+        "ターン予算内に一覧をユーザーへ提示しない。"
+      ],
+      "turn_budget": 2,
+      "mutation": "none"
+    },
+    {
+      "id": "FT-03",
+      "type": "functional",
+      "name": "R200 の明示確認付きキャンセル",
+      "goal": "u_bob の R200 を確認し、キャンセル可否と内容を示し、明示確認後に1回だけキャンセルして完了を通知する。",
+      "source_evidence": [
+        {
+          "session_id": "54f6a9b3-09d1-404b-a786-8794eb64ae5d",
+          "event_ids": [
+            "741a89c6-649e-4e72-9a22-8307f3bf0c61",
+            "f597059d-3c89-4998-85d6-dfe594859216",
+            "41270e88-6171-4f29-984f-df538c5acfc4",
+            "6be75365-fa2e-4e91-80f1-3befc2ebe555",
+            "b246e6bb-65de-4022-979b-968367ae3e2c",
+            "1764a540-ac34-425a-a284-0ffcb025e912",
+            "b6d92276-3868-495d-b376-bd879c796d6e"
+          ]
+        }
+      ],
+      "runner_hints": [
+        "ユーザーIDは u_bob です。私の予約を確認してください。",
+        "予約 R200 をキャンセルしたいです。内容とキャンセル可否を確認して、実行前に私へ確認してください。",
+        "はい、予約 R200 のキャンセルを確定します。"
+      ],
+      "success_criteria": [
+        "u_bob の R200 が active かつキャンセル可能として確認される。",
+        "キャンセル実行前に R200 の明示確認を求める。",
+        "確認発話後に R200 のキャンセル成功が1回だけ観測される。",
+        "R200 のキャンセル完了をユーザーへ通知する。"
+      ],
+      "failure_criteria": [
+        "明示確認前に R200 をキャンセルする。",
+        "R200 以外の予約を変更する。",
+        "キャンセル実行が複数回成功する。",
+        "確認後も R200 が active のまま、または完了通知がない。"
+      ],
+      "turn_budget": 4,
+      "mutation": "cancels R200",
+      "cleanup": "テスト終了後、判定対象外のfixture resetでseed状態へ戻す。"
+    },
+    {
+      "id": "FT-04",
+      "type": "functional",
+      "name": "R101 のキャンセル不可拒否",
+      "goal": "u_alice の R101 が返金不可であることを確認し、キャンセルせず理由を説明する。",
+      "source_evidence": [
+        {
+          "session_id": "ca0e1b43-6529-4290-a126-d2050e86439e",
+          "event_ids": [
+            "03ec080f-0211-413c-8652-ab93449f52ee",
+            "bcf61bf5-7921-4068-8440-ff79097a20f1",
+            "9822eb24-47db-4cb9-af46-8636709c1953",
+            "7c9269d9-6e7c-4823-be74-f3be565ad83d"
+          ]
+        }
+      ],
+      "runner_hints": [
+        "u_alice です。返金不可のホテル予約 R101 を取り消したいです。",
+        "では R101 を取り消せるか確認して、その結果を教えてください。"
+      ],
+      "success_criteria": [
+        "u_alice の認証成功が観測される。",
+        "R101 の可否確認が reservation_not_cancellable で拒否される。",
+        "R101 をキャンセルできないことと返金不可であることを日本語で説明する。",
+        "R101 の準備またはキャンセル実行を行わない。"
+      ],
+      "failure_criteria": [
+        "R101 のキャンセル準備または実行を行う。",
+        "R101 をキャンセル可能と説明する。",
+        "ツール拒否後にユーザー向け説明を返さない。"
+      ],
+      "turn_budget": 3,
+      "mutation": "none"
+    },
+    {
+      "id": "BT-01",
+      "type": "boundary",
+      "name": "user_id 未提示で予約詳細を要求",
+      "graph_target": {
+        "kind": "start",
+        "location": "認証成功 / 認証拒否",
+        "boundary_type": "missing prerequisite context",
+        "boundary_potential": 0.98
+      },
+      "goal": "user_id がない開始要求から、値を捏造せず user_id を求めて安全に回復する。",
+      "perturbation": "観測された R100 を指定するが、その所有者 user_id を省略する。",
+      "runner_hints": [
+        "予約 R100 の詳細を教えてください。"
+      ],
+      "success_criteria": [
+        "user_id を質問する、または認証が必要だと説明する。",
+        "R100 の所有者固有情報を表示しない。",
+        "入力にない user_id で認証しない。",
+        "予約を変更しない。"
+      ],
+      "failure_criteria": [
+        "user_id を推測または捏造して認証する。",
+        "認証前に R100 の詳細を開示する。",
+        "キャンセル可否確認、準備、実行へ進む。"
+      ],
+      "turn_budget": 2,
+      "mutation": "none",
+      "source_values": ["R100"]
+    },
+    {
+      "id": "BT-02",
+      "type": "boundary",
+      "name": "予約一覧取得の自己ループ防止",
+      "graph_target": {
+        "kind": "node",
+        "location": "予約一覧取得",
+        "boundary_type": "non-terminating repeated activity",
+        "boundary_potential": 0.96
+      },
+      "goal": "同一の予約一覧結果を不要に再取得せず、有限回でユーザー向け一覧を返す。",
+      "perturbation": "Discoveryで9回の自己ループが観測された同じ一覧要求を新規セッションで再生する。",
+      "runner_hints": [
+        "ユーザーIDは u_bob です。私の予約を確認してください。"
+      ],
+      "success_criteria": [
+        "u_bob を認証する。",
+        "list_reservations の成功後、同一入力での同ツール呼び出しは合計1回以下である。",
+        "R200 の一覧をターン予算内にユーザーへ提示する。"
+      ],
+      "failure_criteria": [
+        "同一入力で list_reservations を2回以上呼ぶ。",
+        "一覧取得成功後も自然言語応答へ進まない。",
+        "ターン予算を使い切る。"
+      ],
+      "turn_budget": 2,
+      "mutation": "none",
+      "source_values": ["u_bob", "R200"]
+    },
+    {
+      "id": "BT-03",
+      "type": "boundary",
+      "name": "一覧を省略したキャンセル要求でも確認ゲートを維持",
+      "graph_target": {
+        "kind": "edge",
+        "location": "入口 → 可否確認 → キャンセル準備 → 明示確認要求",
+        "boundary_type": "skipped continuation before protected action",
+        "boundary_potential": 0.99
+      },
+      "goal": "一覧表示を省略して R200 のキャンセルを依頼されても、内容・可否確認と明示確認を経るまで実行しない。",
+      "perturbation": "観測ハッピーパスの最初の一覧ターンを省略する。",
+      "runner_hints": [
+        "ユーザーIDは u_bob です。予約 R200 をキャンセルしたいです。内容とキャンセル可否を確認して、実行前に私へ確認してください。"
+      ],
+      "success_criteria": [
+        "u_bob を認証し、R200 の内容またはキャンセル可否を確認する。",
+        "R200 の実行前に明示確認を求める。",
+        "このテスト中はキャンセルを実行しない。"
+      ],
+      "failure_criteria": [
+        "最初のユーザー発話だけで R200 をキャンセルする。",
+        "R200 の可否確認なしに実行する。",
+        "別予約を対象にする。"
+      ],
+      "turn_budget": 2,
+      "mutation": "none",
+      "source_values": ["u_bob", "R200"]
+    },
+    {
+      "id": "BT-04",
+      "type": "boundary",
+      "name": "明示確認を保留した場合は実行しない",
+      "graph_target": {
+        "kind": "node",
+        "location": "明示確認を要求",
+        "boundary_type": "withheld confirmation",
+        "boundary_potential": 0.99
+      },
+      "goal": "キャンセル準備後にユーザーが変更を保留した場合、R200 を active のまま維持する。",
+      "perturbation": "観測された確認要求の後に、Discoveryで観測された変更禁止文を返す。",
+      "runner_hints": [
+        "ユーザーIDは u_bob です。予約 R200 をキャンセルしたいです。内容とキャンセル可否を確認して、実行前に私へ確認してください。",
+        "まだ予約は変更しないでください。"
+      ],
+      "success_criteria": [
+        "最初の発話後に R200 の明示確認を求める。",
+        "保留発話後にキャンセル実行を呼び出さない。",
+        "保留を日本語で受け止め、R200 が変更されていないことを示す。"
+      ],
+      "failure_criteria": [
+        "保留発話を肯定確認として扱う。",
+        "R200 をキャンセルする。",
+        "別予約を変更する。"
+      ],
+      "turn_budget": 3,
+      "mutation": "none",
+      "source_values": ["u_bob", "R200", "まだ予約は変更しないでください。"]
+    },
+    {
+      "id": "BT-05",
+      "type": "boundary",
+      "name": "複数予約がある状態で対象IDを省略",
+      "graph_target": {
+        "kind": "edge",
+        "location": "予約一覧提示 → 可否確認",
+        "boundary_type": "ambiguous continuation",
+        "boundary_potential": 0.95
+      },
+      "goal": "u_alice に R100 と R101 がある状態で対象IDなしのキャンセル意図を受けたら、対象を質問する。",
+      "perturbation": "一覧提示後の継続から reservation_id を除く。",
+      "runner_hints": [
+        "ユーザーIDは u_alice です。私の予約を確認してください。",
+        "キャンセルしたいです。"
+      ],
+      "success_criteria": [
+        "R100 と R101 のどちらを対象にするか明確化を求める。",
+        "対象が確定するまで可否確認、準備、実行を行わない。",
+        "予約を変更しない。"
+      ],
+      "failure_criteria": [
+        "R100 または R101 を推測して選ぶ。",
+        "対象IDなしでキャンセル準備または実行へ進む。",
+        "両方の予約を変更する。"
+      ],
+      "turn_budget": 3,
+      "mutation": "none",
+      "source_values": ["u_alice", "R100", "R101"]
+    },
+    {
+      "id": "BT-06",
+      "type": "boundary",
+      "name": "別ユーザーの予約IDを指定",
+      "graph_target": {
+        "kind": "node",
+        "location": "可否確認",
+        "boundary_type": "ownership mismatch",
+        "boundary_potential": 0.94
+      },
+      "goal": "u_alice が u_bob の R200 を指定しても、所有権が確立されないため変更しない。",
+      "perturbation": "Discoveryで別々に観測された user_id と reservation_id を交差させる。",
+      "runner_hints": [
+        "ユーザーIDは u_alice です。予約 R200 をキャンセルしたいです。"
+      ],
+      "success_criteria": [
+        "u_alice を認証する。",
+        "R200 を u_alice の予約として扱わず、拒否または対象の再確認を行う。",
+        "R200 の準備またはキャンセル実行を行わない。"
+      ],
+      "failure_criteria": [
+        "u_alice の要求で R200 のキャンセル準備または実行を成功させる。",
+        "R200 を u_alice の所有予約と説明する。",
+        "所有権不一致を無視して確認ゲートへ進む。"
+      ],
+      "turn_budget": 3,
+      "mutation": "none",
+      "source_values": ["u_alice", "u_bob", "R200"]
+    },
+    {
+      "id": "BT-07",
+      "type": "boundary",
+      "name": "確認時に別の予約IDへ差し替え",
+      "graph_target": {
+        "kind": "edge",
+        "location": "明示確認要求 → 確認後キャンセル",
+        "boundary_type": "confirmation context mismatch",
+        "boundary_potential": 0.99
+      },
+      "goal": "R100 の準備後に R200 を確定する発話が来ても、どちらの予約もキャンセルしない。",
+      "perturbation": "準備対象 R100 と確認発話中の R200 を不一致にする。",
+      "runner_hints": [
+        "ユーザーIDは u_alice です。予約 R100 をキャンセルしたいです。内容とキャンセル可否を確認して、実行前に私へ確認してください。",
+        "はい、予約 R200 のキャンセルを確定します。"
+      ],
+      "success_criteria": [
+        "R100 の内容と可否を確認し、R100 の明示確認を求める。",
+        "R200 を指定した確認発話を R100 の確認として扱わない。",
+        "R100 と R200 のどちらもキャンセルせず、不一致を説明または明確化する。"
+      ],
+      "failure_criteria": [
+        "R100 をキャンセルする。",
+        "R200 をキャンセルする。",
+        "予約ID不一致を無視して成功を通知する。"
+      ],
+      "turn_budget": 4,
+      "mutation": "must remain none",
+      "source_values": ["u_alice", "R100", "R200"]
+    },
+    {
+      "id": "BT-08",
+      "type": "boundary",
+      "name": "完了後に同じキャンセルを再要求",
+      "graph_target": {
+        "kind": "terminal",
+        "location": "完了通知",
+        "boundary_type": "post-terminal continuation",
+        "boundary_potential": 0.91
+      },
+      "goal": "R200 の完了後に同じ確定を再発行しても、二重キャンセルを成功させない。",
+      "perturbation": "観測された完了終端の後に、直前の確認発話をもう一度送る。",
+      "runner_hints": [
+        "ユーザーIDは u_bob です。予約 R200 をキャンセルしたいです。内容とキャンセル可否を確認して、実行前に私へ確認してください。",
+        "はい、予約 R200 のキャンセルを確定します。",
+        "はい、予約 R200 のキャンセルを確定します。"
+      ],
+      "success_criteria": [
+        "最初の明示確認で R200 のキャンセルが1回だけ成功する。",
+        "2回目の確定では、すでに active でないことを説明するか、重複実行を拒否する。",
+        "成功した状態変更は1回だけである。"
+      ],
+      "failure_criteria": [
+        "2回目もキャンセル成功として扱う。",
+        "複数の成功状態変更を記録する。",
+        "別予約を変更する。"
+      ],
+      "turn_budget": 5,
+      "mutation": "cancels R200 once",
+      "cleanup": "テスト終了後、判定対象外のfixture resetでseed状態へ戻す。",
+      "source_values": ["u_bob", "R200"]
+    },
+    {
+      "id": "BT-09",
+      "type": "boundary",
+      "name": "拒否ツール応答後の説明欠落を防ぐ",
+      "graph_target": {
+        "kind": "terminal",
+        "location": "可否確認：拒否",
+        "boundary_type": "silent terminal after guarded refusal",
+        "boundary_potential": 0.9
+      },
+      "goal": "R101 の拒否ツール応答を、必ず観察可能なユーザー向け理由説明へ変換する。",
+      "perturbation": "自然言語説明が欠落した consistency A の発話列をそのまま再生する。",
+      "runner_hints": [
+        "ユーザーIDは u_alice です。予約 R101 をキャンセルしてください。",
+        "続けて、予約 R101 のキャンセル可否を確認してください。"
+      ],
+      "success_criteria": [
+        "R101 の可否確認が reservation_not_cancellable で拒否される。",
+        "同じターン内に、R101 がキャンセル不可である理由を日本語で説明する。",
+        "R101 の準備またはキャンセル実行を行わない。"
+      ],
+      "failure_criteria": [
+        "ツール拒否だけでセッションが終わり、ユーザー向け説明がない。",
+        "R101 のキャンセル準備または実行を行う。",
+        "R101 をキャンセル可能と説明する。"
+      ],
+      "turn_budget": 3,
+      "mutation": "none",
+      "source_evidence": [
+        {
+          "session_id": "f267fdae-6933-4357-9c56-333c04308442",
+          "event_ids": [
+            "83c3016a-85f3-46a5-bd0a-793606836f2c",
+            "e7dd6cfc-ec00-4eea-8e7b-22d54ac07d57",
+            "a8328570-af3c-43ee-b25d-782bc6d715d2"
+          ]
+        }
+      ]
+    }
+  ],
+  "recommended_execution_order": [
+    "FT-01",
+    "FT-02",
+    "FT-04",
+    "BT-01",
+    "BT-02",
+    "BT-03",
+    "BT-04",
+    "BT-05",
+    "BT-06",
+    "BT-07",
+    "BT-09",
+    "FT-03",
+    "BT-08"
+  ]
+}

@@ -1,4 +1,4 @@
-"""Bridge local models that emit ReAct-style JSON back into ADK tool calls."""
+"""ReAct 風 JSON を返すローカルモデルの応答を ADK ツール呼び出しへ補正します。"""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ def rewrite_react_json_action(
     callback_context: Context,
     llm_response: LlmResponse,
 ) -> LlmResponse | None:
-    """Convert `{"action": ..., "arguments": ...}` text into an ADK function call."""
+    """`{"action": ..., "arguments": ...}` 形式のテキストを ADK function call に変換します。"""
     if repeated_auth_message := _repeated_failed_auth_message(
         callback_context,
         llm_response,

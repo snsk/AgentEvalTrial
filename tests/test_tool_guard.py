@@ -24,7 +24,7 @@ def test_record_failed_authentication_marks_unknown_user_terminal() -> None:
         {
             "status": "refused",
             "reason": "unknown_user",
-            "message": "Unknown user_id: GUEST01",
+            "message": "ユーザーID「GUEST01」は登録されていません。",
         },
     )
 

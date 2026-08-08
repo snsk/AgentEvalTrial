@@ -1,4 +1,4 @@
-"""Callbacks that prevent local models from retrying terminal tool failures."""
+"""終端扱いできるツール失敗をローカルモデルが再試行し続けるのを防ぐコールバックです。"""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ def record_failed_authentication(
     tool_context: Any,
     tool_response: dict[str, Any],
 ) -> dict[str, Any] | None:
-    """Record unknown user IDs so repeated auth attempts can be stopped."""
+    """未知ユーザーIDを記録し、同じ認証試行の繰り返しを止められるようにします。"""
     if (
         getattr(tool, "name", None) != "authenticate_user"
         or tool_response.get("status") != "refused"
@@ -41,7 +41,7 @@ def is_repeated_failed_authentication(
     action: str,
     arguments: dict[str, Any],
 ) -> bool:
-    """Return True when the model tries to authenticate a known-bad user again."""
+    """既に失敗済みのユーザーIDをモデルが再認証しようとしている場合に True を返します。"""
     if action != "authenticate_user":
         return False
 
@@ -53,7 +53,7 @@ def is_repeated_failed_authentication(
 
 
 def unknown_user_message(user_id: str) -> str:
-    """User-facing response for a terminal unknown-user authentication failure."""
+    """未知ユーザー認証失敗を終端扱いする場合の利用者向け応答です。"""
     return (
         f"ユーザーID「{user_id}」は登録されていません。"
         "正しいユーザーIDを入力してください。動作確認用なら u_alice または u_bob を使えます。"

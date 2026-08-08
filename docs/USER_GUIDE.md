@@ -23,7 +23,7 @@ ollama show gemma4:12b
 ## インストール
 
 ```bash
-cd /Users/snsk/Documents/AgentsBoundaryTesting
+cd AgentEvalTrial
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[test]"

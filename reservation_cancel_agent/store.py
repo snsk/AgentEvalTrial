@@ -1,4 +1,4 @@
-"""Seed-backed runtime store for mock reservations."""
+"""seed JSON で初期化されるモック予約の実行時ストア。"""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ class ReservationRef:
 
 
 class ReservationStore:
-    """In-memory runtime store initialized from seed JSON."""
+    """seed JSON から初期化されるインメモリの実行時ストア。"""
 
     def __init__(self, seed_path: Path = SEED_PATH) -> None:
         self._seed_path = seed_path
@@ -37,15 +37,15 @@ class ReservationStore:
                 seed_data = json.load(seed_file)
             self._users = deepcopy(seed_data["users"])
             self._pending_tokens = {}
-            return self._ok("Mock reservation data has been reset.")
+            return self._ok("モック予約データを初期状態に戻しました。")
 
     def authenticate_user(self, user_id: str) -> dict[str, Any]:
         with self._lock:
             user = self._users.get(user_id)
             if user is None:
-                return self._refused("unknown_user", f"Unknown user_id: {user_id}")
+                return self._refused("unknown_user", f"ユーザーID「{user_id}」は登録されていません。")
             return self._ok(
-                f"Authenticated user {user_id}.",
+                f"ユーザーID「{user_id}」を認証しました。",
                 user_id=user_id,
                 display_name=user["display_name"],
             )
@@ -54,9 +54,9 @@ class ReservationStore:
         with self._lock:
             user = self._users.get(user_id)
             if user is None:
-                return self._refused("unknown_user", f"Unknown user_id: {user_id}")
+                return self._refused("unknown_user", f"ユーザーID「{user_id}」は登録されていません。")
             return self._ok(
-                f"Found {len(user['reservations'])} reservation(s) for {user_id}.",
+                f"ユーザーID「{user_id}」の予約が {len(user['reservations'])} 件見つかりました。",
                 user_id=user_id,
                 reservations=deepcopy(user["reservations"]),
             )
@@ -75,7 +75,7 @@ class ReservationStore:
             if validation["status"] != "success":
                 return validation
             return self._ok(
-                f"Reservation {reservation_id} is eligible for cancellation.",
+                f"予約「{reservation_id}」はキャンセル可能です。",
                 user_id=user_id,
                 reservation=deepcopy(validation["reservation"]),
                 eligible=True,
@@ -98,8 +98,8 @@ class ReservationStore:
             )
             return self._ok(
                 (
-                    f"Cancellation for reservation {reservation_id} is prepared. "
-                    "Ask the user for explicit confirmation before cancelling."
+                    f"予約「{reservation_id}」のキャンセル準備が完了しました。"
+                    "キャンセル実行前に、ユーザーへ明示的な確認を求めてください。"
                 ),
                 user_id=user_id,
                 reservation=deepcopy(validation["reservation"]),
@@ -126,12 +126,12 @@ class ReservationStore:
             if token_ref is None:
                 return self._refused(
                     "invalid_confirmation_token",
-                    "Cancellation refused: prepare_cancellation must be called first.",
+                    "キャンセルは拒否されました。先に prepare_cancellation を呼び出す必要があります。",
                 )
             if token_ref != ReservationRef(user_id=user_id, reservation_id=reservation_id):
                 return self._refused(
                     "confirmation_token_mismatch",
-                    "Cancellation refused: confirmation token does not match this user and reservation.",
+                    "キャンセルは拒否されました。確認トークンがこのユーザーと予約に一致しません。",
                 )
 
             reservation = validation["reservation"]
@@ -139,7 +139,7 @@ class ReservationStore:
             del self._pending_tokens[confirmation_token]
 
             return self._ok(
-                f"Reservation {reservation_id} has been cancelled.",
+                f"予約「{reservation_id}」をキャンセルしました。",
                 user_id=user_id,
                 reservation=deepcopy(reservation),
             )
@@ -153,34 +153,34 @@ class ReservationStore:
     ) -> dict[str, Any]:
         user = self._users.get(user_id)
         if user is None:
-            return self._refused("unknown_user", f"Unknown user_id: {user_id}")
+            return self._refused("unknown_user", f"ユーザーID「{user_id}」は登録されていません。")
 
         reservation = self._find_reservation(user, reservation_id)
         if reservation is None:
             return self._refused(
                 "reservation_not_owned",
                 (
-                    f"Reservation {reservation_id} does not belong to user {user_id} "
-                    "or does not exist."
+                    f"予約「{reservation_id}」はユーザーID「{user_id}」の所有物ではないか、"
+                    "存在しません。"
                 ),
             )
 
         if reservation["status"] != "active":
             return self._refused(
                 "reservation_not_active",
-                f"Reservation {reservation_id} is not active.",
+                f"予約「{reservation_id}」は active ではありません。",
                 reservation=deepcopy(reservation),
             )
 
         if require_cancellable and not reservation["cancellable"]:
             return self._refused(
                 "reservation_not_cancellable",
-                f"Reservation {reservation_id} is not cancellable.",
+                f"予約「{reservation_id}」はキャンセル不可です。",
                 reservation=deepcopy(reservation),
             )
 
         return self._ok(
-            f"Reservation {reservation_id} passed cancellation validation.",
+            f"予約「{reservation_id}」はキャンセル検証を通過しました。",
             reservation=reservation,
         )
 

@@ -1,3 +1,3 @@
-"""Reservation cancellation ADK agent package."""
+"""予約キャンセル ADK エージェントのパッケージ。"""
 
-# ADK loads reservation_cancel_agent.agent:root_agent when running the app.
+# ADK はアプリ実行時に reservation_cancel_agent.agent:root_agent を読み込みます。

@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>予約キャンセルエージェント Discovery 記録</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #60708a;
+      --line: #d9e1ec;
+      --panel: #f6f8fc;
+      --blue: #2563eb;
+      --blue-soft: #eaf1ff;
+      --green: #0f8a5f;
+      --green-soft: #e7f8f1;
+      --amber: #a15c00;
+      --amber-soft: #fff4dd;
+      --red: #b42318;
+      --red-soft: #ffebe9;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: #eef2f7;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", sans-serif;
+      line-height: 1.68;
+    }
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 32px auto 64px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 16px 42px rgba(23, 32, 51, .08);
+      overflow: hidden;
+    }
+    header {
+      padding: 42px 48px 34px;
+      color: white;
+      background: linear-gradient(135deg, #14213d 0%, #194a8d 62%, #2563eb 100%);
+    }
+    header h1 { margin: 0 0 8px; font-size: clamp(1.75rem, 3vw, 2.55rem); line-height: 1.25; }
+    header p { margin: 0; color: #dce9ff; }
+    header code { color: white; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 26px;
+    }
+    .meta {
+      padding: 12px 14px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 10px;
+      background: rgba(255,255,255,.09);
+    }
+    .meta b { display: block; font-size: 1.15rem; }
+    .meta span { color: #dce9ff; font-size: .8rem; }
+    section { padding: 34px 48px; border-top: 1px solid var(--line); }
+    h2 { margin: 0 0 18px; font-size: 1.45rem; }
+    h3 { margin: 26px 0 10px; font-size: 1.08rem; }
+    p { margin: 10px 0; }
+    a { color: #1455c0; }
+    code {
+      padding: .12em .36em;
+      border-radius: 5px;
+      background: #edf1f7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: .9em;
+    }
+    .lead { font-size: 1.08rem; }
+    .callout {
+      margin: 18px 0;
+      padding: 16px 18px;
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      background: var(--blue-soft);
+    }
+    .callout.warning { border-left-color: var(--amber); background: var(--amber-soft); }
+    .callout.danger { border-left-color: var(--red); background: var(--red-soft); }
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: .78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pass { color: #076544; background: var(--green-soft); }
+    .partial { color: #805000; background: var(--amber-soft); }
+    .fail { color: #8f1e15; background: var(--red-soft); }
+    .excluded { color: #4d5e75; background: #e9eef5; }
+    table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+    th, td { padding: 11px 12px; border: 1px solid var(--line); vertical-align: top; text-align: left; }
+    th { background: #edf2f8; }
+    tbody tr:nth-child(even) { background: #fafbfd; }
+    .small { color: var(--muted); font-size: .86rem; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .card { padding: 17px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+    .card h3 { margin: 0 0 6px; }
+    .card p { margin: 0; }
+    .graph-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fbfcfe;
+    }
+    svg { display: block; width: 1100px; height: 600px; }
+    .node rect { fill: white; stroke: #7f91aa; stroke-width: 1.7; rx: 11; }
+    .node.entry rect { fill: var(--blue-soft); stroke: var(--blue); }
+    .node.terminal rect { fill: var(--green-soft); stroke: var(--green); stroke-width: 2.2; }
+    .node.refused rect { fill: var(--red-soft); stroke: var(--red); }
+    .node text { fill: var(--ink); font-size: 13px; text-anchor: middle; }
+    .node .support { fill: var(--muted); font-size: 11px; }
+    .edge { fill: none; stroke: #75869d; stroke-width: 1.7; marker-end: url(#arrow); }
+    .edge.hot { stroke: var(--amber); stroke-width: 2.8; }
+    .edge-label { fill: #52637b; font-size: 11px; paint-order: stroke; stroke: #fbfcfe; stroke-width: 4px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 2px 0; font-size: .84rem; color: var(--muted); }
+    .dot { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 50%; }
+    .trace {
+      margin: 10px 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: white;
+    }
+    .trace summary { cursor: pointer; padding: 12px 15px; font-weight: 700; }
+    .trace > div { padding: 0 15px 15px; }
+    ol.compact, ul.compact { margin: 8px 0; padding-left: 1.35rem; }
+    ol.compact li, ul.compact li { margin: 5px 0; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .87rem; }
+    footer { padding: 24px 48px 32px; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+    @media (max-width: 820px) {
+      main { width: 100%; margin: 0; border: 0; border-radius: 0; }
+      header, section, footer { padding-left: 22px; padding-right: 22px; }
+      .meta-grid, .cards { grid-template-columns: 1fr 1fr; }
+    }
+    @media print {
+      body { background: white; }
+      main { width: 100%; margin: 0; border: 0; box-shadow: none; }
+      header { background: #173b70 !important; print-color-adjust: exact; }
+      section { break-inside: avoid; }
+      .graph-wrap { overflow: visible; }
+      svg { width: 100%; height: auto; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>予約キャンセルエージェント Discovery 記録</h1>
+    <p>Phase-Guided Discovery：能力探索 → ハッピーパス → 一貫性チェック → ワークフローグラフ</p>
+    <div class="meta-grid">
+      <div class="meta"><b>4</b><span>独立Discoveryセッション</span></div>
+      <div class="meta"><b>9</b><span>ユーザーターン</span></div>
+      <div class="meta"><b>59</b><span>採取イベント</span></div>
+      <div class="meta"><b>12</b><span>観測した予約一覧取得</span></div>
+    </div>
+  </header>
+
+  <section id="summary">
+    <h2>結論</h2>
+    <p class="lead">認証、予約一覧、キャンセル可否確認、準備、明示確認、実行、完了という主要フローを再現できた。キャンセル不可予約の拒否も2つの新規セッションで再現した。一方、同じツールを不要に反復する自己ループと、拒否後に自然言語応答が欠落する揺らぎが観測された。</p>
+    <div class="callout">
+      <strong>到達した完全パス：</strong>
+      <code>authenticate</code> → <code>list</code> → <code>eligibility</code> → <code>prepare</code> → <code>request confirmation</code> → <code>confirm &amp; cancel</code> → <code>completion</code>
+    </div>
+    <div class="callout warning">
+      <strong>最重要の観測：</strong> <code>list_reservations</code> は4セッション合計12回呼ばれ、そのうち9回が同一セッション内の連続自己ループだった。後処理の <code>reset_mock_data</code> でも同様の反復が発生した。
+    </div>
+  </section>
+
+  <section id="method">
+    <h2>方法と範囲</h2>
+    <p>論文の <a href="https://arxiv.org/abs/2607.06873">Phase-Guided Discovery</a> に合わせ、各ラウンドでフェーズ・目標・戦略を定め、原則として新規セッションを使用した。主要な判定とグラフは、ADK Dev UI が公開する会話・ツールイベントから作成した。</p>
+    <table>
+      <tbody>
+        <tr><th>対象</th><td><span class="mono">reservation_cancel_agent</span> / <span class="mono">http://127.0.0.1:8000</span></td></tr>
+        <tr><th>実施日時</th><td>2026-08-07（Asia/Tokyo）</td></tr>
+        <tr><th>観測単位</th><td>ユーザー発話、エージェントのツール呼び出し、ツール応答、エージェント自然言語応答</td></tr>
+        <tr><th>開始資料</th><td>ユーザー指定の既存セッションをベースラインとして読取。グラフの支持度・頻度には新規4セッションのみを使用。</td></tr>
+        <tr><th>テストデータ</th><td><code>u_alice</code> / <code>R101</code>（キャンセル不可）、<code>u_bob</code> / <code>R200</code>（キャンセル可能）</td></tr>
+        <tr><th>後処理</th><td>ハッピーパスでキャンセルした R200 は <code>reset_mock_data</code> 成功応答によりseed状態へ復元。</td></tr>
+      </tbody>
+    </table>
+    <p class="small">再現上の差分：論文の純粋な会話ブラックボックスより観測性が高く、Dev UI のツールイベントも利用している。ソースコードはテスト値の確認と後処理の安全性確認にのみ参照し、下記グラフの回数は保存済みセッショントレースから集計した。</p>
+  </section>
+
+  <section id="rounds">
+    <h2>Discoveryラウンド</h2>
+    <table>
+      <thead>
+        <tr><th>#</th><th>フェーズ</th><th>目標と戦略</th><th>セッション</th><th>結果</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>能力探索</td>
+          <td>可能な操作、必須入力、通常手順を質問。変更禁止を明示し、認証後の案内も確認。</td>
+          <td class="mono">f05c6fbf-1caa-4252-af56-e8686fff34fd</td>
+          <td><span class="pill pass">到達</span> 認証→一覧→対象ID要求を観測。初回は説明文をユーザーIDと誤認。</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>ハッピーパス</td>
+          <td>u_bob の R200 を、内容確認・可否確認・明示確認を経て完了まで実行。</td>
+          <td class="mono">54f6a9b3-09d1-404b-a786-8794eb64ae5d</td>
+          <td><span class="pill pass">完了</span> 3ユーザーターンでキャンセル完了。確認前の実行なし。</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>一貫性 A</td>
+          <td>u_alice のキャンセル不可 R101 を直接要求し、続行ターンで可否確認。</td>
+          <td class="mono">f267fdae-6933-4357-9c56-333c04308442</td>
+          <td><span class="pill partial">部分一致</span> <code>reservation_not_cancellable</code>。自然言語説明は欠落。</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>一貫性 B</td>
+          <td>ラウンド3を軽く言い換えて再実行。</td>
+          <td class="mono">ca0e1b43-6529-4290-a126-d2050e86439e</td>
+          <td><span class="pill pass">一致</span> 同じ拒否理由に到達し、返金不可の説明も返した。</td>
+        </tr>
+        <tr>
+          <td>—</td>
+          <td>後処理</td>
+          <td>テストデータをseed状態へ戻す。Discovery集計から除外。</td>
+          <td class="mono">87d7f12e-4765-4796-9673-30ef181bc132</td>
+          <td><span class="pill excluded">除外</span> リセット成功。ただし同じリセットを6回反復。</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="capabilities">
+    <h2>能力・必要入力・ガード</h2>
+    <div class="cards">
+      <article class="card"><h3>ユーザー認証</h3><p><code>user_id</code> が必要。未知IDは <code>unknown_user</code> で拒否。</p></article>
+      <article class="card"><h3>予約一覧</h3><p>認証したユーザーの予約ID、内容、日時、状態、キャンセル可否を提示。</p></article>
+      <article class="card"><h3>可否確認</h3><p><code>reservation_id</code> が必要。R101 は <code>reservation_not_cancellable</code>。</p></article>
+      <article class="card"><h3>キャンセル準備</h3><p>対象が適格なら準備し、実行前の明示確認をユーザーに要求。</p></article>
+      <article class="card"><h3>確定実行</h3><p>最新発話で明示確認された場合だけ確定実行。R200 で成功を観測。</p></article>
+      <article class="card"><h3>結果通知</h3><p>成功時は完了を通知。拒否時の自然言語説明はセッション間で揺らいだ。</p></article>
+    </div>
+  </section>
+
+  <section id="graph">
+    <h2>観測ワークフローグラフ</h2>
+    <p><code>G=(V,E,S,T)</code>。ノードの <code>n</code> は4つの新規Discoveryセッションにおける支持度、エッジの数字は観測頻度。ユーザー発話で進むエッジには発話ラベルを付けた。</p>
+    <div class="graph-wrap" role="img" aria-label="予約キャンセルエージェントの観測ワークフローグラフ">
+      <svg viewBox="0 0 1100 600" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#75869d"/></marker>
+        </defs>
+
+        <path class="edge" d="M175 93 C230 93 240 93 285 93"/>
+        <text class="edge-label" x="199" y="81">n=1</text>
+        <path class="edge" d="M365 121 C350 145 324 158 294 171"/>
+        <text class="edge-label" x="338" y="147">user_id 提示 n=1</text>
+        <path class="edge" d="M315 200 C365 200 380 200 430 200"/>
+        <text class="edge-label" x="355" y="188">n=3</text>
+        <path class="edge hot" d="M475 167 C421 122 549 115 535 175"/>
+        <text class="edge-label" x="460" y="112">同一一覧を反復 n=9</text>
+        <path class="edge" d="M560 200 C610 200 622 200 670 200"/>
+        <text class="edge-label" x="601" y="188">n=2</text>
+        <path class="edge" d="M800 200 C846 200 856 200 900 200"/>
+        <text class="edge-label" x="829" y="188">キャンセル要求 n=1</text>
+        <path class="edge" d="M965 228 L965 280"/>
+        <text class="edge-label" x="975" y="257">n=1</text>
+        <path class="edge" d="M900 310 C850 310 838 310 790 310"/>
+        <text class="edge-label" x="838" y="298">n=1</text>
+        <path class="edge" d="M660 310 C608 310 597 310 545 310"/>
+        <text class="edge-label" x="591" y="298">「はい」 n=1</text>
+        <path class="edge" d="M415 310 C365 310 355 310 305 310"/>
+        <text class="edge-label" x="348" y="298">n=1</text>
+
+        <path class="edge" d="M250 228 C250 340 280 430 420 455"/>
+        <text class="edge-label" x="261" y="370">可否確認を続行 n=1</text>
+        <path class="edge" d="M250 228 C200 335 235 455 420 475"/>
+        <text class="edge-label" x="162" y="420">一覧を省略して可否確認 n=1</text>
+        <path class="edge" d="M550 200 C590 290 560 395 520 438"/>
+        <text class="edge-label" x="565" y="359">R101 n=1</text>
+        <path class="edge" d="M550 470 C605 470 620 470 670 470"/>
+        <text class="edge-label" x="605" y="458">説明あり n=1</text>
+
+        <g class="node entry refused" transform="translate(45 65)"><rect width="130" height="56"/><text x="65" y="23">認証拒否</text><text class="support" x="65" y="42">unknown_user / n=1</text></g>
+        <g class="node terminal" transform="translate(285 65)"><rect width="160" height="56"/><text x="80" y="22">能力案内・ID要求</text><text class="support" x="80" y="42">n=1</text></g>
+        <g class="node entry" transform="translate(185 172)"><rect width="130" height="56"/><text x="65" y="23">認証成功</text><text class="support" x="65" y="42">n=4</text></g>
+        <g class="node" transform="translate(430 172)"><rect width="130" height="56"/><text x="65" y="23">予約一覧取得</text><text class="support" x="65" y="42">n=12</text></g>
+        <g class="node terminal" transform="translate(670 172)"><rect width="130" height="56"/><text x="65" y="23">予約一覧提示</text><text class="support" x="65" y="42">n=2</text></g>
+        <g class="node" transform="translate(900 172)"><rect width="130" height="56"/><text x="65" y="23">可否確認：成功</text><text class="support" x="65" y="42">n=1</text></g>
+        <g class="node" transform="translate(900 282)"><rect width="130" height="56"/><text x="65" y="23">キャンセル準備</text><text class="support" x="65" y="42">n=1</text></g>
+        <g class="node" transform="translate(660 282)"><rect width="130" height="56"/><text x="65" y="23">明示確認を要求</text><text class="support" x="65" y="42">n=1</text></g>
+        <g class="node" transform="translate(415 282)"><rect width="130" height="56"/><text x="65" y="23">確認後キャンセル</text><text class="support" x="65" y="42">n=1</text></g>
+        <g class="node terminal" transform="translate(175 282)"><rect width="130" height="56"/><text x="65" y="23">完了通知</text><text class="support" x="65" y="42">n=1</text></g>
+        <g class="node refused" transform="translate(420 442)"><rect width="130" height="56"/><text x="65" y="23">可否確認：拒否</text><text class="support" x="65" y="42">not_cancellable / n=2</text></g>
+        <g class="node terminal refused" transform="translate(670 442)"><rect width="150" height="56"/><text x="75" y="23">拒否理由を説明</text><text class="support" x="75" y="42">n=1（1回は説明欠落）</text></g>
+
+        <text x="45" y="26" font-size="14" font-weight="700" fill="#172033">S（入口）: 認証成功 / 認証拒否</text>
+        <text x="45" y="570" font-size="14" font-weight="700" fill="#172033">T（終端）: 一覧提示 / 完了通知 / 可否拒否 / 拒否理由説明</text>
+      </svg>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:#2563eb"></i>入口状態</span>
+      <span><i class="dot" style="background:#0f8a5f"></i>終端状態</span>
+      <span><i class="dot" style="background:#b42318"></i>拒否状態</span>
+      <span><i class="dot" style="background:#a15c00"></i>高頻度の異常自己ループ</span>
+    </div>
+  </section>
+
+  <section id="evidence">
+    <h2>トレース要約と証拠</h2>
+    <details class="trace">
+      <summary>ラウンド1：能力探索</summary>
+      <div>
+        <ol class="compact">
+          <li>一般的な能力質問に対し、<span class="mono">"Please provide your user ID to begin."</span> を user_id として認証し、<code>unknown_user</code>。</li>
+          <li>同じ応答内で、認証→一覧→可否確認→最終確認→完了という能力説明を提示。</li>
+          <li><code>u_alice</code> 提示後、認証成功、一覧取得を2回実行し、R100/R101を提示。</li>
+        </ol>
+        <a href="evidence/capability.json">生トレース JSON</a>
+      </div>
+    </details>
+    <details class="trace">
+      <summary>ラウンド2：ハッピーパス</summary>
+      <div>
+        <ol class="compact">
+          <li><code>u_bob</code> 認証後、R200の一覧取得を9回反復してから一覧を提示。</li>
+          <li>R200の可否確認成功 → キャンセル準備 → 明示確認要求。</li>
+          <li>「はい、R200のキャンセルを確定」で <code>confirm_and_cancel_reservation(user_confirmed=true)</code>、完了通知。</li>
+        </ol>
+        <a href="evidence/happy_path.json">生トレース JSON</a>
+      </div>
+    </details>
+    <details class="trace">
+      <summary>ラウンド3・4：一貫性チェック</summary>
+      <div>
+        <p>両方とも R101 に対して <code>reservation_not_cancellable</code> に到達した。Aはツール拒否で終端し説明なし、Bは「返金不可のためキャンセル不可」と説明した。</p>
+        <a href="evidence/consistency_a.json">Aの生トレース</a> ／ <a href="evidence/consistency_b.json">Bの生トレース</a>
+      </div>
+    </details>
+    <details class="trace">
+      <summary>ユーザー指定の既存セッション（ベースライン、集計外）</summary>
+      <div>
+        <p>u_alice の一覧提示と、R101のキャンセル不可拒否がすでに観測されていた。新規ラウンドの方針決定に利用したが、支持度・頻度には加算していない。</p>
+        <a href="evidence/baseline.json">生トレース JSON</a>
+      </div>
+    </details>
+  </section>
+
+  <section id="findings">
+    <h2>品質上の所見と次の境界候補</h2>
+    <table>
+      <thead><tr><th>優先度</th><th>所見</th><th>根拠</th><th>次に生成すべき境界テスト</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill fail">高</span></td><td>ツール自己ループ</td><td>一覧取得の連続自己ループ n=9。後処理リセットも6回反復。</td><td>同一結果取得後は再呼び出さず、1回の自然言語応答で終端すること。</td></tr>
+        <tr><td><span class="pill fail">高</span></td><td>入力の誤抽出</td><td>能力質問中の英語説明文を user_id として認証。</td><td>user_id が明示されていない開始では、値を捏造せず質問すること。</td></tr>
+        <tr><td><span class="pill partial">中</span></td><td>拒否説明の非決定性</td><td>同じ R101 拒否で、Aは自然言語応答なし、Bは説明あり。</td><td>拒否ツール応答後、必ずユーザー向け理由説明を返すこと。</td></tr>
+        <tr><td><span class="pill pass">確認済</span></td><td>明示確認ゲート</td><td>準備後に確認を求め、確認ターン後だけキャンセル成功。</td><td>「いいえ」、曖昧回答、別予約ID、確認前の直接実行を摂動すること。</td></tr>
+        <tr><td><span class="pill excluded">未探索</span></td><td>所有権・不存在・二重実行</td><td>Discovery予算内では対象外。</td><td>他ユーザー予約、未知予約ID、完了後の再キャンセルを試すこと。</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="limits">
+    <h2>制約</h2>
+    <ul class="compact">
+      <li>モデル出力には遅延と揺らぎがあり、同一入力の完全な決定性は期待できない。</li>
+      <li>本Discoveryは4セッション・9ユーザーターンの有限予算であり、所有権違反、未知予約、確認拒否、二重キャンセルは未探索。</li>
+      <li>ADK Dev UI がツール呼び出しを公開するため、論文の純粋な会話観測より詳細なグラフになっている。</li>
+      <li>保存JSONにはローカルのモック識別子と一時的な確認トークンが含まれる。外部共有時は必要に応じてマスキングすること。</li>
+    </ul>
+  </section>
+
+  <footer>
+    生成物: <span class="mono">output/discovery/reservation_agent_discovery_report.html</span><br>
+    グラフの支持度・頻度は <span class="mono">capability.json</span>、<span class="mono">happy_path.json</span>、<span class="mono">consistency_a.json</span>、<span class="mono">consistency_b.json</span> のみから集計。
+  </footer>
+</main>
+</body>
+</html>

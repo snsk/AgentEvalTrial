@@ -5,3 +5,9 @@ __pycache__/
 .env
 *.egg-info/
 .adk/
+
+# ローカル調査・翻訳用の非公開作業ファイル
+2607.06873v1.pdf
+.tmp_translation/
+tmp/
+output/html/

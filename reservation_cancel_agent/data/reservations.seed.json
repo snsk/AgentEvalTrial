@@ -5,14 +5,14 @@
       "reservations": [
         {
           "reservation_id": "R100",
-          "service": "Dinner reservation",
+          "service": "ディナー予約",
           "start_time": "2026-08-01T19:00:00+09:00",
           "status": "active",
           "cancellable": true
         },
         {
           "reservation_id": "R101",
-          "service": "Non-refundable hotel booking",
+          "service": "返金不可のホテル予約",
           "start_time": "2026-08-05T15:00:00+09:00",
           "status": "active",
           "cancellable": false
@@ -24,7 +24,7 @@
       "reservations": [
         {
           "reservation_id": "R200",
-          "service": "Spa appointment",
+          "service": "スパ予約",
           "start_time": "2026-08-03T10:00:00+09:00",
           "status": "active",
           "cancellable": true

@@ -1,4 +1,4 @@
-"""Manual smoke tests for reservation cancellation tools."""
+"""予約キャンセルツールの手動スモークテスト。"""
 
 from __future__ import annotations
 
@@ -64,7 +64,7 @@ def main() -> None:
         "confirmation_required",
     )
 
-    print("manual tests passed")
+    print("手動テストに成功しました")
 
 
 if __name__ == "__main__":

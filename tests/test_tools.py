@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from reservation_cancel_agent.tools import (
+    authenticate_user,
     cancel_reservation,
+    check_cancellation_eligibility,
     confirm_and_cancel_reservation,
     list_reservations,
     prepare_cancellation,
@@ -74,3 +76,25 @@ def test_reset_restores_cancelled_reservation() -> None:
     )
 
     assert r100["status"] == "active"
+
+
+def test_runtime_messages_are_japanese() -> None:
+    authenticated = authenticate_user("u_alice")
+    reservations = list_reservations("u_alice")
+    eligible = check_cancellation_eligibility("u_alice", "R100")
+    refused = prepare_cancellation("u_alice", "R101")
+
+    assert "認証しました" in authenticated["message"]
+    assert "予約が 2 件見つかりました" in reservations["message"]
+    assert "キャンセル可能です" in eligible["message"]
+    assert "キャンセル不可です" in refused["message"]
+    assert "Unknown user_id" not in authenticate_user("GUEST01")["message"]
+
+
+def test_seed_reservation_services_are_japanese() -> None:
+    reservations = list_reservations("u_alice")
+    services = {item["service"] for item in reservations["reservations"]}
+
+    assert "ディナー予約" in services
+    assert "返金不可のホテル予約" in services
+    assert "Dinner reservation" not in services

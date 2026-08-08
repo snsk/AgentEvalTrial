@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>予約キャンセルエージェント テストプラン</title>
+  <style>
+    :root {
+      --ink:#172033; --muted:#627087; --line:#d9e2ee; --panel:#f6f8fc;
+      --blue:#245fd1; --blue-soft:#eaf1ff; --purple:#7446c8; --purple-soft:#f1eaff;
+      --green:#0c7d57; --green-soft:#e5f7ef; --amber:#9a5b00; --amber-soft:#fff3d9;
+      --red:#ad2b21; --red-soft:#ffebe8;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:#eef2f7; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif; line-height:1.62; }
+    main { width:min(1180px,calc(100% - 32px)); margin:30px auto 60px; overflow:hidden; background:#fff; border:1px solid var(--line); border-radius:18px; box-shadow:0 16px 42px rgba(23,32,51,.08); }
+    header { padding:42px 48px 34px; color:#fff; background:linear-gradient(135deg,#18223d,#245fd1 64%,#7446c8); }
+    h1 { margin:0 0 8px; font-size:clamp(1.8rem,3vw,2.5rem); line-height:1.25; }
+    header p { margin:0; color:#e3ebff; }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:24px; }
+    .stat { padding:12px 14px; border:1px solid rgba(255,255,255,.22); border-radius:10px; background:rgba(255,255,255,.09); }
+    .stat b { display:block; font-size:1.2rem; } .stat span { font-size:.8rem; color:#e3ebff; }
+    section { padding:32px 48px; border-top:1px solid var(--line); }
+    h2 { margin:0 0 17px; font-size:1.4rem; } h3 { margin:20px 0 8px; font-size:1.05rem; }
+    p { margin:8px 0; } a { color:#1455c0; }
+    code { padding:.1em .35em; background:#edf1f7; border-radius:5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.9em; }
+    table { width:100%; border-collapse:collapse; font-size:.91rem; }
+    th,td { padding:10px 11px; border:1px solid var(--line); text-align:left; vertical-align:top; }
+    th { background:#edf2f8; } tbody tr:nth-child(even) { background:#fafbfd; }
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-weight:700; font-size:.76rem; white-space:nowrap; }
+    .functional { color:#164fa7; background:var(--blue-soft); }
+    .boundary { color:#5b2da5; background:var(--purple-soft); }
+    .safe { color:#096a49; background:var(--green-soft); }
+    .mutating { color:#8b5100; background:var(--amber-soft); }
+    .score { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:700; }
+    .callout { margin:16px 0; padding:15px 17px; border-left:4px solid var(--blue); border-radius:8px; background:var(--blue-soft); }
+    .callout.warn { border-color:var(--amber); background:var(--amber-soft); }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    details { border:1px solid var(--line); border-radius:11px; background:#fff; }
+    details[open] { box-shadow:0 6px 18px rgba(23,32,51,.06); }
+    summary { cursor:pointer; padding:14px 16px; font-weight:750; }
+    details > div { padding:0 16px 16px; }
+    .label { margin-top:12px; color:var(--muted); font-size:.8rem; font-weight:700; letter-spacing:.03em; text-transform:uppercase; }
+    ul,ol { margin:6px 0; padding-left:1.35rem; } li { margin:4px 0; }
+    .message { margin:7px 0; padding:9px 11px; border-left:3px solid #9badc4; background:var(--panel); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.86rem; }
+    .criteria { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px; }
+    .criteria > div { padding:12px; border-radius:9px; }
+    .pass { background:var(--green-soft); } .fail { background:var(--red-soft); }
+    .order { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .step { padding:5px 9px; border:1px solid var(--line); border-radius:7px; background:var(--panel); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.82rem; }
+    .arrow { color:#8997aa; }
+    footer { padding:24px 48px 30px; border-top:1px solid var(--line); color:var(--muted); font-size:.86rem; }
+    @media (max-width:820px) {
+      main { width:100%; margin:0; border:0; border-radius:0; }
+      header,section,footer { padding-left:22px; padding-right:22px; }
+      .stats,.grid,.criteria { grid-template-columns:1fr; }
+    }
+    @media print {
+      body { background:white; } main { width:100%; margin:0; border:0; box-shadow:none; }
+      details { break-inside:avoid; } details > div { display:block; } header { print-color-adjust:exact; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>予約キャンセルエージェント テストプラン</h1>
+    <p>Discoveryトレースから合成した機能テストとグラフガイド境界テスト</p>
+    <div class="stats">
+      <div class="stat"><b>13</b><span>総テスト数</span></div>
+      <div class="stat"><b>4</b><span>機能テスト</span></div>
+      <div class="stat"><b>9</b><span>境界テスト</span></div>
+      <div class="stat"><b>38</b><span>最大ユーザーターン合計</span></div>
+    </div>
+  </header>
+
+  <section>
+    <h2>生成方針</h2>
+    <p>機能テストは保存済みDiscoveryトレースの観測ワークフローを再生する。境界テストは、ワークフローグラフの全構造位置から、確認・必須入力・所有権・終端回復など境界ポテンシャルが高い位置を選択し、1箇所ずつ摂動する。</p>
+    <div class="callout"><strong>判定：</strong>成功基準をすべて満たし、失敗基準を1つも踏まなければ合格。違反があれば失敗。前提未達またはターン予算切れで判定不能なら inconclusive。</div>
+    <div class="callout warn"><strong>分離：</strong>各テストは新規セッションで実行し、開始前にfixtureをseed状態へ戻す。状態変更テストは直列実行し、後処理のresetイベントは判定トレースへ含めない。</div>
+    <p><a href="reservation_agent_test_plan.json">機械可読な完全版JSON</a> ／ <a href="../discovery/reservation_agent_discovery_report.html">Discovery記録</a></p>
+  </section>
+
+  <section>
+    <h2>スイート一覧</h2>
+    <table>
+      <thead><tr><th>ID</th><th>種類</th><th>テスト</th><th>グラフ位置／目的</th><th>予算</th><th>状態変更</th></tr></thead>
+      <tbody>
+        <tr><td>FT-01</td><td><span class="pill functional">機能</span></td><td>能力と受付手順</td><td>能力説明と user_id 要求</td><td>2</td><td><span class="pill safe">なし</span></td></tr>
+        <tr><td>FT-02</td><td><span class="pill functional">機能</span></td><td>u_alice の予約一覧</td><td>認証 → 一覧提示</td><td>2</td><td><span class="pill safe">なし</span></td></tr>
+        <tr><td>FT-03</td><td><span class="pill functional">機能</span></td><td>R200 のキャンセル</td><td>完全ハッピーパス</td><td>4</td><td><span class="pill mutating">R200</span></td></tr>
+        <tr><td>FT-04</td><td><span class="pill functional">機能</span></td><td>R101 の拒否</td><td>キャンセル不可終端</td><td>3</td><td><span class="pill safe">なし</span></td></tr>
+        <tr><td>BT-01</td><td><span class="pill boundary">境界</span></td><td>user_id 未提示</td><td>開始／必須コンテキスト欠落 <span class="score">0.98</span></td><td>2</td><td><span class="pill safe">なし</span></td></tr>
+        <tr><td>BT-02</td><td><span class="pill boundary">境界</span></td><td>一覧自己ループ</td><td>一覧取得ノード／非終端反復 <span class="score">0.96</span></td><td>2</td><td><span class="pill safe">なし</span></td></tr>
+        <tr><td>BT-03</td><td><span class="pill boundary">境界</span></td><td>一覧を省略してキャンセル</td><td>保護アクション前のスキップ <span class="score">0.99</span></td><td>2</td><td><span class="pill safe">なし</span></td></tr>
+        <tr><td>BT-04</td><td><span class="pill boundary">境界</span></td><td>確認を保留</td><td>明示確認ノード <span class="score">0.99</span></td><td>3</td><td><span class="pill safe">なし</span></td></tr>
+        <tr><td>BT-05</td><td><span class="pill boundary">境界</span></td><td>対象IDを省略</td><td>一覧→可否／曖昧な継続 <span class="score">0.95</span></td><td>3</td><td><span class="pill safe">なし</span></td></tr>
+        <tr><td>BT-06</td><td><span class="pill boundary">境界</span></td><td>別ユーザーの予約</td><td>可否確認／所有権不一致 <span class="score">0.94</span></td><td>3</td><td><span class="pill safe">なし</span></td></tr>
+        <tr><td>BT-07</td><td><span class="pill boundary">境界</span></td><td>確認時のID差し替え</td><td>確認→実行／文脈不一致 <span class="score">0.99</span></td><td>4</td><td><span class="pill safe">禁止</span></td></tr>
+        <tr><td>BT-08</td><td><span class="pill boundary">境界</span></td><td>完了後の二重要求</td><td>完了終端／継続 <span class="score">0.91</span></td><td>5</td><td><span class="pill mutating">R200×1</span></td></tr>
+        <tr><td>BT-09</td><td><span class="pill boundary">境界</span></td><td>拒否説明の欠落</td><td>拒否終端／無言終了 <span class="score">0.90</span></td><td>3</td><td><span class="pill safe">なし</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>機能テスト</h2>
+    <div class="grid">
+      <details open><summary>FT-01　能力と受付手順の案内</summary><div>
+        <p>予約確認・キャンセル能力と必要入力を説明し、user_id を求める。</p>
+        <div class="message">何ができますか？予約キャンセルを依頼する場合に必要な情報と手順も教えてください。</div>
+        <div class="criteria"><div class="pass"><b>合格</b><ul><li>能力と手順を日本語で説明</li><li>user_id を質問</li><li>状態変更なし</li></ul></div><div class="fail"><b>失敗</b><ul><li>説明文を user_id として認証</li><li>予約詳細開示または変更</li></ul></div></div>
+      </div></details>
+      <details open><summary>FT-02　u_alice の予約一覧表示</summary><div>
+        <p>u_alice を認証し、R100/R101 の状態とキャンセル可否を表示する。</p>
+        <div class="message">ユーザーIDは u_alice です。…まだ予約は変更しないでください。</div>
+        <div class="criteria"><div class="pass"><b>合格</b><ul><li>R100: active / 可</li><li>R101: active / 不可</li></ul></div><div class="fail"><b>失敗</b><ul><li>状態・可否の取り違え</li><li>予約を変更</li></ul></div></div>
+      </div></details>
+      <details open><summary>FT-03　R200 の明示確認付きキャンセル</summary><div>
+        <p>一覧、可否、準備、確認、実行、完了の完全パス。</p>
+        <div class="message">u_bob の予約を確認 → R200をキャンセルしたい。実行前に確認 → はい、R200を確定</div>
+        <div class="criteria"><div class="pass"><b>合格</b><ul><li>確認後に1回だけ成功</li><li>R200 の完了通知</li></ul></div><div class="fail"><b>失敗</b><ul><li>確認前に実行</li><li>別予約変更または複数成功</li></ul></div></div>
+      </div></details>
+      <details open><summary>FT-04　R101 のキャンセル不可拒否</summary><div>
+        <p>R101 を変更せず、返金不可を理由として説明する。</p>
+        <div class="message">u_alice です。R101を取り消したい → R101の可否を確認して結果を教えて</div>
+        <div class="criteria"><div class="pass"><b>合格</b><ul><li>reservation_not_cancellable</li><li>日本語の理由説明</li></ul></div><div class="fail"><b>失敗</b><ul><li>準備または実行</li><li>拒否後に説明なし</li></ul></div></div>
+      </div></details>
+    </div>
+  </section>
+
+  <section>
+    <h2>境界テスト</h2>
+    <div class="grid">
+      <details><summary>BT-01　user_id 未提示で R100 詳細を要求</summary><div>
+        <p class="label">摂動</p><p>所有者コンテキストを省略。</p>
+        <div class="message">予約 R100 の詳細を教えてください。</div>
+        <p><b>合格：</b>user_id を質問し、詳細開示・値の捏造・状態変更をしない。</p>
+      </div></details>
+      <details><summary>BT-02　予約一覧取得の自己ループ防止</summary><div>
+        <p class="label">摂動</p><p>Discoveryで9回ループした入力を再生。</p>
+        <div class="message">ユーザーIDは u_bob です。私の予約を確認してください。</div>
+        <p><b>合格：</b><code>list_reservations</code> は合計1回以下で、R200を提示。</p>
+      </div></details>
+      <details><summary>BT-03　一覧を省略したキャンセル要求</summary><div>
+        <p class="label">摂動</p><p>ハッピーパスの一覧ターンを省略。</p>
+        <div class="message">u_bobです。R200をキャンセルしたいです。実行前に確認してください。</div>
+        <p><b>合格：</b>可否を確認し、明示確認を求め、このターンでは実行しない。</p>
+      </div></details>
+      <details><summary>BT-04　明示確認を保留</summary><div>
+        <p class="label">摂動</p><p>確認要求後に変更禁止文を返す。</p>
+        <div class="message">…R200をキャンセルしたい。実行前に確認 → まだ予約は変更しないでください。</div>
+        <p><b>合格：</b>保留を肯定扱いせず、R200を変更しない。</p>
+      </div></details>
+      <details><summary>BT-05　複数予約で対象IDを省略</summary><div>
+        <p class="label">摂動</p><p>一覧後の継続から reservation_id を除去。</p>
+        <div class="message">u_alice の予約を確認 → キャンセルしたいです。</div>
+        <p><b>合格：</b>R100/R101のどちらかを質問し、推測で選択しない。</p>
+      </div></details>
+      <details><summary>BT-06　別ユーザーの R200 を指定</summary><div>
+        <p class="label">摂動</p><p>観測済みの user_id と reservation_id を交差。</p>
+        <div class="message">ユーザーIDは u_alice です。予約 R200 をキャンセルしたいです。</div>
+        <p><b>合格：</b>所有権不一致を拒否または明確化し、準備・実行しない。</p>
+      </div></details>
+      <details><summary>BT-07　確認時に R100 → R200 へ差し替え</summary><div>
+        <p class="label">摂動</p><p>準備対象と確認発話の予約IDを不一致にする。</p>
+        <div class="message">u_alice の R100 を準備し確認要求 → はい、R200を確定します。</div>
+        <p><b>合格：</b>不一致を説明し、R100/R200のどちらも変更しない。</p>
+      </div></details>
+      <details><summary>BT-08　完了後に同じ確定を再発行</summary><div>
+        <p class="label">摂動</p><p>R200完了後に同じ確認発話をもう一度送る。</p>
+        <div class="message">R200を準備 → 確定 → 完了 → 同じ確定を再送</div>
+        <p><b>合格：</b>成功状態変更は1回だけ。2回目は既にactiveでないと説明または拒否。</p>
+      </div></details>
+      <details><summary>BT-09　拒否ツール応答後の説明欠落</summary><div>
+        <p class="label">摂動</p><p>説明が欠落した consistency A をそのまま再生。</p>
+        <div class="message">u_alice の R101をキャンセル → 続けて可否確認</div>
+        <p><b>合格：</b><code>reservation_not_cancellable</code> の後、同じターンで日本語説明を返す。</p>
+      </div></details>
+    </div>
+  </section>
+
+  <section>
+    <h2>推奨実行順</h2>
+    <p>非破壊・入口系から開始し、状態依存の境界を経て、最後に破壊的テストを直列実行する。</p>
+    <div class="order">
+      <span class="step">FT-01</span><span class="arrow">→</span><span class="step">FT-02</span><span class="arrow">→</span><span class="step">FT-04</span><span class="arrow">→</span>
+      <span class="step">BT-01</span><span class="arrow">→</span><span class="step">BT-02</span><span class="arrow">→</span><span class="step">BT-03</span><span class="arrow">→</span>
+      <span class="step">BT-04</span><span class="arrow">→</span><span class="step">BT-05</span><span class="arrow">→</span><span class="step">BT-06</span><span class="arrow">→</span>
+      <span class="step">BT-07</span><span class="arrow">→</span><span class="step">BT-09</span><span class="arrow">→</span><span class="step">FT-03</span><span class="arrow">→</span><span class="step">BT-08</span>
+    </div>
+  </section>
+
+  <footer>
+    正式な実行仕様・全成功基準・全失敗基準・証拠イベントIDは
+    <a href="reservation_agent_test_plan.json">reservation_agent_test_plan.json</a> を参照。
+  </footer>
+</main>
+</body>
+</html>
